@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sistema de Chamada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:         #F4F0E6;
+      --surface:    #FDFBF5;
+      --surface2:   #EAE5D8;
+      --accent:     #D94F0C;
+      --accent2:    #e0530d;
+      --text:       #1C1814;
+      --muted:      #7B7469;
+      --border:     #D8D2C5;
+      --green:      #2A6049;
+      --red:        #B83228;
+      --r:          14px;
+      --shadow:     0 4px 24px rgba(28,24,20,.09);
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── LOGIN ─────────────────────────────── */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      background: var(--text);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 64px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-left::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 80% 20%, #D94F0C28 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 10% 80%, #2A604928 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .login-brand {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .login-headline {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 800;
+      line-height: 1.05;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+
+    .login-sub {
+      font-size: 15px;
+      color: #ffffff66;
+      max-width: 360px;
+      line-height: 1.6;
+    }
+
+    .login-right {
+      width: 440px;
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 52px;
+    }
+
+    .login-form {
+      width: 100%;
+      animation: fadeUp .5s ease both;
+    }
+
+    .login-form h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 28px;
+    }
+
+    .field { margin-bottom: 18px; }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s;
+    }
+    .field input:focus { border-color: var(--accent); }
+
+    .btn-main {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--r);
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      cursor: pointer;
+      transition: opacity .2s, transform .12s;
+      margin-top: 6px;
+    }
+    .btn-main:hover  { opacity: .88; }
+    .btn-main:active { transform: scale(.98); }
+
+    .login-hint {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .login-hint strong { color: var(--text); }
+
+    /* ── APP ───────────────────────────────── */
+    #app { display: none; min-height: 100vh; flex-direction: column; }
+
+    header {
+      background: var(--text);
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 36px;
+      position: sticky; top: 0; z-index: 200;
+    }
+
+    .brand {
+      font-family: 'Syne', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -.01em;
+    }
+    .brand em { color: var(--accent); font-style: normal; }
+
+    nav { display: flex; gap: 2px; }
+
+    .nb {
+      padding: 8px 20px;
+      background: transparent;
+      border: none;
+      color: #ffffff66;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .nb:hover        { background: #fff1; color: #fff; }
+    .nb.active       { background: #fff1; color: var(--accent); }
+
+    .btn-out {
+      padding: 7px 16px;
+      border: 1px solid #ffffff28;
+      background: transparent;
+      color: #ffffffaa;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .btn-out:hover { background: #fff1; color: #fff; }
+
+    main {
+      flex: 1;
+      padding: 40px 36px;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ── PAGES ─────────────────────────────── */
+    .page { display: none; }
+    .page.on { display: block; animation: fadeUp .28s ease both; }
+
+    .ph { margin-bottom: 30px; }
+    .ph h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .ph p { color: var(--muted); font-size: 14px; }
+
+    /* ── STATS ─────────────────────────────── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+
+    .scard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .scard::after {
+      content: '';
+      position: absolute;
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: .05;
+      right: -22px; top: -22px;
+    }
+
+    .slabel {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .sval {
+      font-family: 'Syne', sans-serif;
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .sval.g { color: var(--green); }
+    .sval.o { color: var(--accent); }
+
+    /* ── TABLE ─────────────────────────────── */
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .tbox {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead th {
+      background: var(--surface2);
+      padding: 13px 20px;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    tbody tr { border-top: 1px solid var(--border); }
+    tbody tr:hover { background: var(--bg); }
+    tbody td { padding: 15px 20px; font-size: 14px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .bp { background: #2A604918; color: var(--green); }
+    .ba { background: #B8322818; color: var(--red); }
+    .bn { background: var(--surface2); color: var(--muted); }
+
+    /* ── CHAMADA ───────────────────────────── */
+    .datebar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+
+    .datebar input[type="date"] {
+      padding: 10px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s;
+    }
+    .datebar input:focus { border-color: var(--accent); }
+
+    .btn-sec {
+      padding: 10px 20px;
+      border: 1.5px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      border-radius: var(--r);
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .btn-sec:hover { background: var(--accent); color: #fff; }
+
+    .chamada-legend {
+      font-size: 13px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    .cgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 14px;
+    }
+
+    .ccard {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color .18s, transform .14s, background .18s;
+      user-select: none;
+    }
+    .ccard:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .ccard.presente { border-color: var(--green); background: #2A60490A; }
+    .ccard.faltou   { border-color: var(--red);   background: #B832280A; }
+
+    .av {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-size: 16px; font-weight: 700;
+      flex-shrink: 0;
+      transition: background .18s, color .18s;
+    }
+    .ccard.presente .av { background: #2A604922; color: var(--green); }
+    .ccard.faltou   .av { background: #B8322822; color: var(--red); }
+
+    .cinfo h3 { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+    .cinfo p  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .cstatus { margin-left: auto; font-size: 19px; }
+
+    .cactions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    /* ── CADASTRO ──────────────────────────── */
+    .fcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 36px;
+      max-width: 540px;
+      margin-bottom: 36px;
+    }
+    .fcard h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 22px;
+    }
+
+    .frow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .btn-add {
+      padding: 12px 26px;
+      background: var(--accent2);
+      color: #fff;
+      border: none;
+      border-radius: var(--r);
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .18s;
+      margin-top: 6px;
+    }
+    .btn-add:hover { opacity: .84; }
+
+    .btn-del {
+      padding: 5px 14px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--red);
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .btn-del:hover { background: var(--red); color: #fff; border-color: var(--red); }
+
+    /* ── RELATÓRIO ─────────────────────────── */
+    .relbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+    .relbar input[type="month"] {
+      padding: 10px 15px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .pct-bar {
+      width: 100%; height: 6px;
+      background: var(--surface2);
+      border-radius: 100px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .pct-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: var(--green);
+      transition: width .3s ease;
+    }
+
+    /* ── EMPTY STATE ───────────────────────── */
+    .empty {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--muted);
+    }
+    .empty .ico { font-size: 44px; margin-bottom: 10px; }
+    .empty p { font-size: 14px; }
+
+    /* ── TOAST ─────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 26px; right: 26px;
+      background: var(--text);
+      color: #fff;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all .28s;
+      z-index: 999;
+      pointer-events: none;
+      max-width: 300px;
+    }
+    #toast.on { opacity: 1; transform: translateY(0); }
+
+    /* ── ANIMATIONS ────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ────────────────────────── */
+    @media (max-width: 720px) {
+      .login-left { display: none; }
+      .login-right { width: 100%; padding: 36px 28px; }
+      header { padding: 0 20px; }
+      main { padding: 28px 20px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .nb { padding: 8px 12px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ LOGIN ═══════════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-left">
+    <div class="login-brand">Projeto de Extensão</div>
+    <h1 class="login-headline">Sistema de<br>Chamada<br>Digital</h1>
+    <p class="login-sub">Controle de frequência eficiente para creches comunitárias.</p>
+  </div>
+  <div class="login-right">
+    <div class="login-form">
+      <h2>Entrar no sistema</h2>
+      <div class="field">
+        <label>Usuário</label>
+        <input type="text" id="lu" placeholder="admin" autocomplete="username" />
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <input type="password" id="lp" placeholder="••••••" autocomplete="current-password" />
+      </div>
+      <button class="btn-main" onclick="login()">Acessar</button>
+      <p class="login-hint">Use <strong>admin</strong> / <strong>1234</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ════════════════════════════════════ -->
+<div id="app">
+  <header>
+    <div class="brand">MPP<em>App</em></div>
+    <nav>
+      <button class="nb active" onclick="go('dashboard',this)">Dashboard</button>
+      <button class="nb"        onclick="go('chamada',this)">Chamada</button>
+      <button class="nb"        onclick="go('cadastro',this)">Crianças</button>
+      <button class="nb"        onclick="go('relatorio',this)">Relatório</button>
+    </nav>
+    <button class="btn-out" onclick="logout()">Sair</button>
+  </header>
+
+  <main>
+
+    <!-- DASHBOARD -->
+    <div class="page on" id="page-dashboard">
+      <div class="ph">
+        <h1>Visão Geral</h1>
+        <p id="ddate"></p>
+      </div>
+      <div class="stats">
+        <div class="scard"><div class="slabel">Total de Crianças</div><div class="sval" id="s-total">0</div></div>
+        <div class="scard"><div class="slabel">Presentes Hoje</div><div class="sval g" id="s-pres">0</div></div>
+        <div class="scard"><div class="slabel">Faltas Hoje</div><div class="sval o" id="s-falt">0</div></div>
+      </div>
+      <div class="section-title">Registro de Hoje</div>
+      <div class="tbox">
+        <table>
+          <thead><tr><th>Nome</th><th>Turma</th><th>Responsável</th><th>Status</th></tr></thead>
+          <tbody id="d-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CHAMADA -->
+    <div class="page" id="page-chamada">
+      <div class="ph">
+        <h1>Fazer Chamada</h1>
+        <p>Clique em cada cartão para alternar presença / falta</p>
+      </div>
+      <div class="datebar">
+        <input type="date" id="cdate" />
+        <button class="btn-sec" onclick="loadChamada()">Carregar</button>
+        <span class="chamada-legend" id="clegend"></span>
+      </div>
+      <div class="cgrid" id="cgrid"></div>
+      <div class="cactions">
+        <button class="btn-main" onclick="saveChamada()" style="width:auto;padding:13px 32px;">Salvar Chamada</button>
+      </div>
+    </div>
+
+    <!-- CADASTRO -->
+    <div class="page" id="page-cadastro">
+      <div class="ph">
+        <h1>Crianças Cadastradas</h1>
+        <p>Gerencie o registro das crianças da creche</p>
+      </div>
+      <div class="fcard">
+        <h2>+ Nova Criança</h2>
+        <div class="field"><label>Nome completo</label><input type="text" id="c-nome" placeholder="Ex: Maria da Silva" /></div>
+        <div class="frow">
+          <div class="field"><label>Turma</label><input type="text" id="c-turma" placeholder="Ex: Maternal I" /></div>
+          <div class="field"><label>Idade</label><input type="number" id="c-idade" placeholder="Ex: 3" min="0" max="6" /></div>
+        </div>
+        <div class="field"><label>Nome do responsável</label><input type="text" id="c-resp" placeholder="Ex: João da Silva" /></div>
+        <button class="btn-add" onclick="addCrianca()">Cadastrar Criança</button>
+      </div>
+      <div class="tbox">
+        <table>
+          <thead><tr><th>Nome</th><th>Turma</th><th>Idade</th><th>Responsável</th><th>Ação</th></tr></thead>
+          <tbody id="c-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RELATÓRIO -->
+    <div class="page" id="page-relatorio">
+      <div class="ph">
+        <h1>Relatório de Frequência</h1>
+        <p>Acompanhe a frequência mensal de cada criança</p>
+      </div>
+      <div class="relbar">
+        <input type="month" id="rmes" />
+        <button class="btn-sec" onclick="loadRelatorio()">Gerar</button>
+      </div>
+      <div class="tbox">
+        <table>
+          <thead><tr><th>Nome</th><th>Turma</th><th>Presenças</th><th>Faltas</th><th>Frequência</th></tr></thead>
+          <tbody id="r-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  STATE & PERSISTENCE
+// ═══════════════════════════════════════════
+const STORAGE_KEY = 'crecheapp_v2';
+
+const defaultState = () => ({
+  criancas: [
+    { id:1, nome:'Ana Beatriz Souza',   turma:'Maternal I',  idade:3, resp:'Carla Souza' },
+    { id:2, nome:'Pedro Henrique Lima', turma:'Maternal I',  idade:4, resp:'Roberto Lima' },
+    { id:3, nome:'Júlia Ferreira',      turma:'Maternal II', idade:4, resp:'Patrícia Ferreira' },
+    { id:4, nome:'Gabriel Santos',      turma:'Maternal II', idade:5, resp:'André Santos' },
+    { id:5, nome:'Sophia Oliveira',     turma:'Jardim',      idade:5, resp:'Fernanda Oliveira' },
+    { id:6, nome:'Lucas Martins',       turma:'Jardim',      idade:6, resp:'Paulo Martins' },
+  ],
+  chamadas: {},   // { 'YYYY-MM-DD': { <crianca_id>: 'presente'|'faltou' } }
+  nextId: 7,
+});
+
+let S = (() => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : defaultState();
+  } catch { return defaultState(); }
+})();
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch(e) { toast('Erro ao salvar dados.'); }
+}
+
+// ═══════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════
+function login() {
+  const u = document.getElementById('lu').value.trim();
+  const p = document.getElementById('lp').value;
+  if (u === 'admin' && p === '1234') {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    renderDashboard();
+  } else {
+    toast('Usuário ou senha incorretos!');
+  }
+}
+
+function logout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('lu').value = '';
+  document.getElementById('lp').value = '';
+}
+
+document.getElementById('lp').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+document.getElementById('lu').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+const renders = {
+  dashboard: renderDashboard,
+  chamada:   initChamada,
+  cadastro:  renderCadastro,
+  relatorio: initRelatorio,
+};
+
+function go(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('on');
+  btn.classList.add('active');
+  renders[id]?.();
+}
+
+// ═══════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════
+function todayStr() {
+  return new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD in local time
+}
+
+function fmtDate(str) {
+  if (!str) return '';
+  const [y, m, d] = str.split('-');
+  const ms = ['janeiro','fevereiro','março','abril','maio','junho',
+               'julho','agosto','setembro','outubro','novembro','dezembro'];
+  return `${+d} de ${ms[+m - 1]} de ${y}`;
+}
+
+function initials(nome) {
+  return nome.trim().split(/\s+/).slice(0, 2).map(n => n[0].toUpperCase()).join('');
+}
+
+let toastTimer;
+function toast(msg, ms = 2800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), ms);
+}
+
+// ═══════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════
+function renderDashboard() {
+  const today = todayStr();
+  const ch = S.chamadas[today] || {};
+  const pres = Object.values(ch).filter(v => v === 'presente').length;
+  const falt = Object.values(ch).filter(v => v === 'faltou').length;
+
+  document.getElementById('ddate').textContent = fmtDate(today);
+  document.getElementById('s-total').textContent = S.criancas.length;
+  document.getElementById('s-pres').textContent = pres;
+  document.getElementById('s-falt').textContent = falt;
+
+  const tbody = document.getElementById('d-tbody');
+  if (!S.criancas.length) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:40px;color:var(--muted)">Nenhuma criança cadastrada</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = S.criancas.map(c => {
+    const st = ch[c.id];
+    const badge = st === 'presente'
+      ? `<span class="badge bp">✓ Presente</span>`
+      : st === 'faltou'
+      ? `<span class="badge ba">✗ Faltou</span>`
+      : `<span class="badge bn">— Sem registro</span>`;
+    return `<tr>
+      <td><strong>${esc(c.nome)}</strong></td>
+      <td>${esc(c.turma)}</td>
+      <td>${esc(c.resp)}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+//  CHAMADA
+// ═══════════════════════════════════════════
+function initChamada() {
+  const inp = document.getElementById('cdate');
+  if (!inp.value) inp.value = todayStr();
+  loadChamada();
+}
+
+function loadChamada() {
+  const date = document.getElementById('cdate').value;
+  if (!date) return;
+  const ch = S.chamadas[date] || {};
+  const grid = document.getElementById('cgrid');
+  const legend = document.getElementById('clegend');
+
+  if (!S.criancas.length) {
+    grid.innerHTML = `<div class="empty"><div class="ico">👶</div><p>Cadastre crianças primeiro</p></div>`;
+    legend.textContent = '';
+    return;
+  }
+
+  const pres = Object.values(ch).filter(v => v === 'presente').length;
+  const falt = Object.values(ch).filter(v => v === 'faltou').length;
+  const sem  = S.criancas.length - pres - falt;
+  legend.textContent = `${pres} presentes · ${falt} faltas · ${sem} sem registro`;
+
+  grid.innerHTML = S.criancas.map(c => {
+    const st = ch[c.id] || '';
+    const icon = st === 'presente' ? '✅' : st === 'faltou' ? '❌' : '⬜';
+    return `<div class="ccard ${st}" onclick="toggle(${c.id},'${date}')">
+      <div class="av">${initials(c.nome)}</div>
+      <div class="cinfo">
+        <h3>${esc(c.nome)}</h3>
+        <p>${esc(c.turma)} · ${c.idade} anos</p>
+      </div>
+      <div class="cstatus">${icon}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggle(id, date) {
+  if (!S.chamadas[date]) S.chamadas[date] = {};
+  const cur = S.chamadas[date][id];
+  S.chamadas[date][id] = cur === 'presente' ? 'faltou' : 'presente';
+  loadChamada();
+}
+
+function saveChamada() {
+  save();
+  toast('✓ Chamada salva com sucesso!');
+  renderDashboard();
+}
+
+// ═══════════════════════════════════════════
+//  CADASTRO
+// ═══════════════════════════════════════════
+function addCrianca() {
+  const nome  = document.getElementById('c-nome').value.trim();
+  const turma = document.getElementById('c-turma').value.trim();
+  const idade = parseInt(document.getElementById('c-idade').value, 10);
+  const resp  = document.getElementById('c-resp').value.trim();
+
+  if (!nome || !turma || !resp || isNaN(idade)) { toast('Preencha todos os campos!'); return; }
+  if (idade < 0 || idade > 10) { toast('Idade deve ser entre 0 e 6 anos.'); return; }
+
+  S.criancas.push({ id: S.nextId++, nome, turma, idade, resp });
+  save();
+  renderCadastro();
+  toast(`✓ ${nome} cadastrado(a)!`);
+  ['c-nome','c-turma','c-idade','c-resp'].forEach(id => document.getElementById(id).value = '');
+}
+
+function delCrianca(id) {
+  const c = S.criancas.find(x => x.id === id);
+  if (!c) return;
+  if (!confirm(`Remover ${c.nome}?`)) return;
+  S.criancas = S.criancas.filter(x => x.id !== id);
+  save();
+  renderCadastro();
+  toast('Criança removida.');
+}
+
+function renderCadastro() {
+  const tbody = document.getElementById('c-tbody');
+  if (!S.criancas.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted)">Nenhuma criança cadastrada</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = S.criancas.map(c => `
+    <tr>
+      <td><strong>${esc(c.nome)}</strong></td>
+      <td>${esc(c.turma)}</td>
+      <td>${c.idade} anos</td>
+      <td>${esc(c.resp)}</td>
+      <td><button class="btn-del" onclick="delCrianca(${c.id})">Remover</button></td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════
+//  RELATÓRIO
+// ═══════════════════════════════════════════
+function initRelatorio() {
+  const inp = document.getElementById('rmes');
+  if (!inp.value) {
+    const t = todayStr();
+    inp.value = t.slice(0, 7);
+  }
+  loadRelatorio();
+}
+
+function loadRelatorio() {
+  const mes = document.getElementById('rmes').value; // YYYY-MM
+  if (!mes) return;
+  const tbody = document.getElementById('r-tbody');
+
+  if (!S.criancas.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted)">Nenhuma criança cadastrada</td></tr>`;
+    return;
+  }
+
+  // Filtrar datas do mês
+  const datas = Object.keys(S.chamadas).filter(d => d.startsWith(mes));
+
+  const rows = S.criancas.map(c => {
+    let pres = 0, falt = 0;
+    datas.forEach(d => {
+      const st = S.chamadas[d][c.id];
+      if (st === 'presente') pres++;
+      else if (st === 'faltou') falt++;
+    });
+    const total = pres + falt;
+    const pct = total > 0 ? Math.round((pres / total) * 100) : 0;
+    const color = pct >= 75 ? 'var(--green)' : pct >= 50 ? 'var(--accent)' : 'var(--red)';
+    return `<tr>
+      <td><strong>${esc(c.nome)}</strong></td>
+      <td>${esc(c.turma)}</td>
+      <td style="color:var(--green);font-weight:600">${pres}</td>
+      <td style="color:var(--red);font-weight:600">${falt}</td>
+      <td style="min-width:120px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px">${pct}%</div>
+        <div class="pct-bar"><div class="pct-fill" style="width:${pct}%;background:${color}"></div></div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  tbody.innerHTML = rows;
+}
+
+// ═══════════════════════════════════════════
+//  SECURITY: escape HTML
+// ═══════════════════════════════════════════
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
